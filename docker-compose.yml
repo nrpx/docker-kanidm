@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: kanidm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kanidm}
+      POSTGRES_USER: ${POSTGRES_USER:-kanidm}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    secrets:
+      - postgres_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kanidm} -d ${POSTGRES_DB:-kanidm}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kanidm:
+    image: kanidm/server:latest
+    container_name: kanidm
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./kanidm/config:/data/config
+      - ./kanidm/certs:/data/certs
+      - ./entrypoint.sh:/entrypoint.sh:ro
+      - ./kanidm-server.toml.template:/kanidm-server.toml.template:ro
+    environment:
+      # Основные настройки
+      - KANIDM_DOMAIN=${KANIDM_DOMAIN:-auth.nrpx.ru}
+      - KANIDM_ORIGIN=${KANIDM_ORIGIN:-https://auth.nrpx.ru}
+      
+      # Настройки базы данных
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=${POSTGRES_PORT:-5432}
+      - POSTGRES_DB=${POSTGRES_DB:-kanidm}
+      - POSTGRES_USER=${POSTGRES_USER:-kanidm}
+      
+      # Настройки логирования и безопасности
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - TRUST_X_FORWARD_FOR=${TRUST_X_FORWARD_FOR:-true}
+      - ONLINE_BACKUP_ENABLED=${ONLINE_BACKUP_ENABLED:-false}
+      - SESSION_TIMEOUT=${SESSION_TIMEOUT:-3600}
+      - PASSWORD_MIN_LENGTH=${PASSWORD_MIN_LENGTH:-8}
+    networks:
+      - default
+      - npm_nw
+    secrets:
+      - postgres_password
+      - admin_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["/entrypoint.sh"]
+    command: ["server", "-c", "/data/config/server.toml"]
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  default:
+    driver: bridge
+  npm_nw:
+    external: true
+
+secrets:
+  postgres_password:
+    file: /opt/${STACK_NAME:-kanidm}/secrets/postgres_password
+  admin_password:
+    file: /opt/${STACK_NAME:-kanidm}/secrets/admin_password

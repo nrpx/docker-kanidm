@@ -1,0 +1,25 @@
+# Конфигурация Kanidm с PostgreSQL
+# Поместите этот файл в ./kanidm/config/server.toml
+
+# Основные настройки сервера
+bindaddress = "0.0.0.0:8443"
+domain = "auth.nrpx.ru"
+origin = "https://auth.nrpx.ru"
+
+# База данных PostgreSQL
+db_uri = "postgresql://kanidm:your_secure_postgres_password_here@postgres:5432/kanidm"
+
+# TLS настройки (отключаем, так как используем NPM)
+# tls_chain = "/data/certs/fullchain.pem"
+# tls_key = "/data/certs/privkey.pem"
+
+# Логирование
+log_level = "info"
+
+# Доверие заголовкам от reverse proxy
+[trust_x_forward_for]
+enable = true
+
+# Отключаем онлайн бэкапы для простоты
+[online_backup]
+enabled = false

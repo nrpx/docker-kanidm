@@ -1,0 +1,39 @@
+# Kanidm server configuration template with environment variables
+# This file will be processed by the entrypoint script
+
+# Main server settings
+bindaddress = "0.0.0.0:8443"
+domain = "${KANIDM_DOMAIN}"
+origin = "${KANIDM_ORIGIN}"
+
+# PostgreSQL database connection
+db_uri = "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}"
+
+# TLS settings (disabled as we use NPM for SSL termination)
+# tls_chain = "/data/certs/fullchain.pem"
+# tls_key = "/data/certs/privkey.pem"
+
+# Logging configuration
+log_level = "${LOG_LEVEL:-info}"
+
+# Trust reverse proxy headers
+[trust_x_forward_for]
+enable = ${TRUST_X_FORWARD_FOR:-true}
+
+# Online backup settings
+[online_backup]
+enabled = ${ONLINE_BACKUP_ENABLED:-false}
+
+# Additional security settings
+[security]
+# Session lifetime in seconds (default 1 hour)
+session_timeout = ${SESSION_TIMEOUT:-3600}
+
+# Password policy
+[password_policy]
+# Minimum password length
+minimum_length = ${PASSWORD_MIN_LENGTH:-8}
+
+# Initial admin password (from secret)
+[admin_credentials]
+admin_password = "${ADMIN_PASSWORD}"

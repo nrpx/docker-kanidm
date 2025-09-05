@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  kanidm:
+    image: kanidm/server:latest
+    container_name: kanidm
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./kanidm/config:/data/config
+      - ./kanidm/db:/data/db
+      - ./kanidm/certs:/data/certs
+    environment:
+      - KANIDM_CONFIG_FILE=/data/config/server.toml
+    networks:
+      - default
+      - npm_nw
+
+networks:
+  default:
+    driver: bridge
+  npm_nw:
+    external: true
