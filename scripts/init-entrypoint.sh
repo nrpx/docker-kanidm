@@ -44,6 +44,13 @@ substitute_env_vars() {
     # Copy to final location
     cp /tmp/config/server.toml /data/config/server.toml
     
+    # Save admin password for later use (not in main config)
+    if [ -n "$ADMIN_PASSWORD" ]; then
+        echo "$ADMIN_PASSWORD" > /data/config/admin_password
+        chmod 600 /data/config/admin_password
+        echo "✓ Admin password saved for initial setup"
+    fi
+    
     echo "✓ Configuration created: /data/config/server.toml"
     
     # Display main settings (without passwords)

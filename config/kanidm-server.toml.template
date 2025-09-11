@@ -34,6 +34,5 @@ session_timeout = ${SESSION_TIMEOUT:-3600}
 # Minimum password length
 minimum_length = ${PASSWORD_MIN_LENGTH:-8}
 
-# Initial admin password (from secret)
-[admin_credentials]
-admin_password = "${ADMIN_PASSWORD}"
+# Note: Admin password is set via CLI after first startup
+# See documentation for initial setup commands

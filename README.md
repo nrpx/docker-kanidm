@@ -49,15 +49,33 @@ sudo chmod 600 /opt/kanidm/secrets/*
 
 ```bash
 sudo mkdir -p /opt/kanidm/scripts
-sudo cp scripts/entrypoint.sh /opt/kanidm/scripts/
+sudo cp scripts/*.sh /opt/kanidm/scripts/
 sudo cp config/kanidm-server.toml.template /opt/kanidm/scripts/
-sudo chmod +x /opt/kanidm/scripts/entrypoint.sh
+sudo chmod +x /opt/kanidm/scripts/*.sh
 ```
 
-### 3. Deploy with Portainer
+### 3. Deploy with Docker Compose
 
-1. Create a new stack in Portainer named \`kanidm\`
-2. Copy the contents of \`docker-compose.yml\`
+```bash
+# Clone repository
+git clone <repository-url>
+cd docker-kanidm
+
+# Set environment variables
+export KANIDM_DOMAIN=auth.yourdomain.com
+export KANIDM_ORIGIN=https://auth.yourdomain.com
+
+# Start the stack
+docker-compose up -d
+
+# Setup admin account
+./scripts/setup-admin.sh
+```
+
+### 4. Deploy with Portainer
+
+1. Create a new stack in Portainer named `kanidm`
+2. Copy the contents of `docker-compose.yml`
 3. Set environment variables:
 
 ```env
@@ -66,15 +84,23 @@ KANIDM_ORIGIN=https://auth.yourdomain.com
 ```
 
 4. Deploy the stack
+5. Run admin setup: `./scripts/setup-admin.sh`
 
-### 4. Configure Nginx Proxy Manager
+### 5. Configure Nginx Proxy Manager
 
 Add a new Proxy Host:
-- **Domain**: \`auth.yourdomain.com\`
-- **Scheme**: \`http\`
-- **Forward Hostname/IP**: \`kanidm\`
-- **Forward Port**: \`8443\`
+- **Domain**: `auth.yourdomain.com`
+- **Scheme**: `https`
+- **Forward Hostname/IP**: `kanidm`
+- **Forward Port**: `8443`
 - **SSL Certificate**: Your SSL certificate
+
+## Post-Installation
+
+After deployment, access your Kanidm instance:
+- **URL**: `https://auth.yourdomain.com`
+- **Username**: `admin`
+- **Password**: (from `/opt/kanidm/secrets/admin_password`)
 
 ## Documentation
 

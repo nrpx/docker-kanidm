@@ -80,6 +80,13 @@ session_timeout = ${SESSION_TIMEOUT:-3600}
 minimum_length = ${PASSWORD_MIN_LENGTH:-8}
 EOF
 
+# Save admin password for later use (not in main config)
+if [ -n "$ADMIN_PASSWORD" ]; then
+    echo "$ADMIN_PASSWORD" > /output/admin_password
+    chmod 600 /output/admin_password
+    echo "✓ Admin password saved for initial setup"
+fi
+
 echo "✅ Configuration generated at /output/server.toml"
 
 # Display main settings (without passwords)

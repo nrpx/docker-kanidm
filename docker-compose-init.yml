@@ -64,7 +64,7 @@ services:
     depends_on:
       config-generator:
         condition: service_completed_successfully
-    command: ["server", "-c", "/data/config/server.toml"]
+    command: ["/sbin/kanidmd", "server", "-c", "/data/config/server.toml"]
 
 volumes:
   config-volume:

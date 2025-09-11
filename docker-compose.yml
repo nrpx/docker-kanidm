@@ -47,7 +47,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    entrypoint: ["ash", "/scripts/init-entrypoint.sh"]
+    entrypoint: ["/scripts/init-entrypoint.sh"]
 
   kanidm:
     image: kanidm/server:latest
@@ -63,7 +63,7 @@ services:
     depends_on:
       kanidm-init:
         condition: service_completed_successfully
-    command: ["server", "-c", "/data/config/server.toml"]
+    command: ["/sbin/kanidmd", "server", "-c", "/data/config/server.toml"]
 
 volumes:
   config-volume:

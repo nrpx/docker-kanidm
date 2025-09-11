@@ -48,7 +48,7 @@ services:
     depends_on:
       kanidm-sqlite-init:
         condition: service_completed_successfully
-    command: ["server", "-c", "/data/config/server.toml"]
+    command: ["/sbin/kanidmd", "server", "-c", "/data/config/server.toml"]
 
 networks:
   default:
