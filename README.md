@@ -5,12 +5,21 @@ A production-ready Docker Compose stack for [Kanidm](https://kanidm.com/) - a mo
 ## Features
 
 - 🔐 **Modern Identity Management** - OAuth2/OIDC without LDAP complexity
-- 🐳 **Docker-Ready** - Production-ready Docker Compose configurations
+- 🐳 **Docker-Ready** - Production-ready Docker Compose configurations with scratch-compatible init containers
 - 🔒 **Security-First** - Docker Secrets integration and secure password generation
 - ⚙️ **Environment-Driven** - Flexible configuration through environment variables
 - 🌐 **Reverse Proxy Ready** - Optimized for Nginx Proxy Manager integration
 - 📊 **Database Options** - PostgreSQL (production) or SQLite (development)
 - 🚀 **Portainer Compatible** - Ready-to-deploy stack configurations
+- 🔧 **Scratch-Compatible** - Solved scratch image limitations with init containers
+
+## Architecture
+
+This stack uses an innovative approach to handle the limitations of Kanidm's scratch-based Docker image:
+
+- **Init Container**: Alpine-based container handles configuration generation and database readiness
+- **Main Container**: Minimal Kanidm server runs with pre-generated configuration
+- **Clean Separation**: Configuration logic is isolated from the main service
 
 ## Quick Start
 

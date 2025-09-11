@@ -1,4 +1,13 @@
 #!/bin/bash
+# ВАЖНО: Этот скрипт НЕ РАБОТАЕТ с образом kanidm/server:latest
+# так как он основан на scratch и не содержит bash/shell
+# 
+# Используйте вместо этого:
+# - docker-compose.yml (с kanidm-init контейнером)
+# - docker-compose-init.yml (с config-generator)
+# 
+# См. docs/scratch-solution.md для подробностей
+
 set -e
 
 # Function to safely read Docker secrets

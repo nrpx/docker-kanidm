@@ -1,6 +1,37 @@
 version: '3.8'
 
 services:
+  # Config generator for SQLite setup
+  kanidm-sqlite-init:
+    image: alpine:latest
+    restart: "no"
+    volumes:
+      - ./kanidm/config:/data/config
+      - ./config:/templates:ro
+    environment:
+      - KANIDM_DOMAIN=${KANIDM_DOMAIN:-auth.local}
+      - KANIDM_ORIGIN=${KANIDM_ORIGIN:-https://auth.local}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - TRUST_X_FORWARD_FOR=${TRUST_X_FORWARD_FOR:-true}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+    command: >
+      sh -c "
+        apk add --no-cache gettext &&
+        mkdir -p /data/config &&
+        if [ -f /templates/kanidm-server-sqlite.toml ]; then
+          cp /templates/kanidm-server-sqlite.toml /data/config/server.toml
+        else
+          echo 'bindaddress = \"0.0.0.0:8443\"' > /data/config/server.toml &&
+          echo 'domain = \"${KANIDM_DOMAIN}\"' >> /data/config/server.toml &&
+          echo 'origin = \"${KANIDM_ORIGIN}\"' >> /data/config/server.toml &&
+          echo 'db_path = \"/data/db/kanidm.db\"' >> /data/config/server.toml &&
+          echo 'log_level = \"${LOG_LEVEL}\"' >> /data/config/server.toml &&
+          echo '[trust_x_forward_for]' >> /data/config/server.toml &&
+          echo 'enable = ${TRUST_X_FORWARD_FOR}' >> /data/config/server.toml
+        fi &&
+        echo '✅ SQLite configuration generated'
+      "
+
   kanidm:
     image: kanidm/server:latest
     container_name: kanidm
@@ -8,14 +39,16 @@ services:
     ports:
       - "8443:8443"
     volumes:
-      - ./kanidm/config:/data/config
+      - ./kanidm/config:/data/config:ro
       - ./kanidm/db:/data/db
       - ./kanidm/certs:/data/certs
-    environment:
-      - KANIDM_CONFIG_FILE=/data/config/server.toml
     networks:
       - default
       - npm_nw
+    depends_on:
+      kanidm-sqlite-init:
+        condition: service_completed_successfully
+    command: ["server", "-c", "/data/config/server.toml"]
 
 networks:
   default:

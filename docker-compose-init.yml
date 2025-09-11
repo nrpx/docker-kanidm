@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kanidm}
+      POSTGRES_USER: ${POSTGRES_USER:-kanidm}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    volumes:
+      - ${POSTGRES_DATA_PATH:-/opt/kanidm/db}:/var/lib/postgresql/data
+    secrets:
+      - postgres_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kanidm} -d ${POSTGRES_DB:-kanidm}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Config generator service
+  config-generator:
+    image: alpine:latest
+    restart: "no"
+    volumes:
+      - config-volume:/output
+      - ${KANIDM_SCRIPTS_PATH:-./scripts}:/scripts:ro
+    environment:
+      # Основные настройки
+      - KANIDM_DOMAIN=${KANIDM_DOMAIN:-auth.example.com}
+      - KANIDM_ORIGIN=${KANIDM_ORIGIN:-https://auth.example.com}
+      
+      # Настройки базы данных
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=${POSTGRES_PORT:-5432}
+      - POSTGRES_DB=${POSTGRES_DB:-kanidm}
+      - POSTGRES_USER=${POSTGRES_USER:-kanidm}
+      
+      # Настройки логирования и безопасности
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - TRUST_X_FORWARD_FOR=${TRUST_X_FORWARD_FOR:-true}
+      - ONLINE_BACKUP_ENABLED=${ONLINE_BACKUP_ENABLED:-false}
+      - SESSION_TIMEOUT=${SESSION_TIMEOUT:-3600}
+      - PASSWORD_MIN_LENGTH=${PASSWORD_MIN_LENGTH:-8}
+    secrets:
+      - postgres_password
+      - admin_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["/scripts/generate-config.sh"]
+
+  kanidm:
+    image: kanidm/server:latest
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    volumes:
+      - config-volume:/data/config:ro
+      - ${KANIDM_CERTS_PATH:-/opt/kanidm/certs}:/data/certs
+    networks:
+      - default
+      - npm_nw
+    depends_on:
+      config-generator:
+        condition: service_completed_successfully
+    command: ["server", "-c", "/data/config/server.toml"]
+
+volumes:
+  config-volume:
+
+networks:
+  default:
+    driver: bridge
+  npm_nw:
+    external: true
+
+secrets:
+  postgres_password:
+    file: ${KANIDM_PGPASS_PATH:-/opt/kanidm/secrets/postgres_password}
+  admin_password:
+    file: ${KANIDM_ADMINPASS_PATH:-/opt/kanidm/secrets/admin_password}

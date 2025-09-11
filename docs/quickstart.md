@@ -8,6 +8,14 @@ Get Kanidm SSO up and running in minutes with this streamlined guide.
 - Nginx Proxy Manager (or similar reverse proxy)
 - Domain name pointing to your server
 
+## Architecture Overview
+
+This setup uses an innovative init-container approach to handle Kanidm's scratch-based Docker image:
+
+1. **kanidm-init** (Alpine) - Prepares configuration and waits for database
+2. **kanidm** (Scratch) - Runs the actual Kanidm server with pre-generated config
+3. **postgres** (Alpine) - PostgreSQL database with health checks
+
 ## Step 1: Prepare Host System
 
 ```bash
