@@ -3,14 +3,13 @@ version: '3.8'
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: kanidm-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-kanidm}
       POSTGRES_USER: ${POSTGRES_USER:-kanidm}
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ${POSTGRES_DATA_PATH:-/opt/kanidm/db}:/var/lib/postgresql/data
     secrets:
       - postgres_password
     healthcheck:
@@ -21,15 +20,14 @@ services:
 
   kanidm:
     image: kanidm/server:latest
-    container_name: kanidm
     restart: unless-stopped
     ports:
       - "8443:8443"
     volumes:
-      - ./kanidm/config:/data/config
-      - ./kanidm/certs:/data/certs
-      - ./entrypoint.sh:/entrypoint.sh:ro
-      - ./kanidm-server.toml.template:/kanidm-server.toml.template:ro
+      - ${KANIDM_CONFIG_PATH:-/opt/kanidm/config}:/data/config
+      - ${KANIDM_CERTS_PATH:-/opt/kanidm/certs}:/data/certs
+      - ${KANIDM_ENTRYPOINT_PATH:-/opt/kanidm/entrypoint.sh}:/entrypoint.sh:ro
+      - ${KANIDM_CONF_TEMPLATE_PATH:-/opt/kanidm/kanidm-server.toml.template}:/kanidm-server.toml.template:ro
     environment:
       # Основные настройки
       - KANIDM_DOMAIN=${KANIDM_DOMAIN:-auth.nrpx.ru}
@@ -59,10 +57,6 @@ services:
     entrypoint: ["/entrypoint.sh"]
     command: ["server", "-c", "/data/config/server.toml"]
 
-volumes:
-  postgres_data:
-    driver: local
-
 networks:
   default:
     driver: bridge
@@ -71,6 +65,6 @@ networks:
 
 secrets:
   postgres_password:
-    file: /opt/${STACK_NAME:-kanidm}/secrets/postgres_password
+    file: ${KANIDM_PGPASS_PATH:-/opt/kanidm/secrets/postgres_password}
   admin_password:
-    file: /opt/${STACK_NAME:-kanidm}/secrets/admin_password
+    file: ${KANIDM_ADMINPASS_PATH:-/opt/kanidm/secrets/admin_password}
