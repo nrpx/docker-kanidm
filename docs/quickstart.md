@@ -48,7 +48,6 @@ sudo chmod +x /opt/kanidm/entrypoint.sh
 Set these required variables:
 
 ```env
-STACK_NAME=kanidm
 KANIDM_DOMAIN=auth.yourdomain.com
 KANIDM_ORIGIN=https://auth.yourdomain.com
 ```

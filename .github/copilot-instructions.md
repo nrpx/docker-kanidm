@@ -53,7 +53,7 @@ This repository contains a production-ready Docker Compose stack for Kanidm iden
 - Support both secrets and environment variables as fallback
 
 ### Environment Variables
-- Required variables: `KANIDM_DOMAIN`, `KANIDM_ORIGIN`, `STACK_NAME`
+- Required variables: `KANIDM_DOMAIN`, `KANIDM_ORIGIN`
 - Optional variables with sensible defaults
 - Use `${VAR:-default}` syntax in templates
 - Group variables logically (core, database, security, etc.)

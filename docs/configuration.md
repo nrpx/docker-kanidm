@@ -6,12 +6,6 @@ Complete reference for all configuration options in the Kanidm SSO stack.
 
 ### Core Configuration
 
-#### STACK_NAME
-- **Required**: Yes
-- **Default**: None
-- **Description**: Name of the stack used for Docker secrets path resolution
-- **Example**: `kanidm`
-
 #### KANIDM_DOMAIN
 - **Required**: Yes
 - **Default**: None
@@ -113,12 +107,12 @@ Complete reference for all configuration options in the Kanidm SSO stack.
 Secrets are read from host filesystem and mounted to containers:
 
 #### postgres_password
-- **Host Path**: `/opt/${STACK_NAME}/secrets/postgres_password`
+- **Host Path**: `/opt/{stack_name}/secrets/postgres_password`
 - **Container Path**: `/run/secrets/postgres_password`
 - **Used By**: PostgreSQL, Kanidm
 
 #### admin_password
-- **Host Path**: `/opt/${STACK_NAME}/secrets/admin_password`
+- **Host Path**: `/opt/{stack_name}/secrets/admin_password`
 - **Container Path**: `/run/secrets/admin_password`
 - **Used By**: Kanidm
 

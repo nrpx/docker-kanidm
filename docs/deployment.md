@@ -67,7 +67,6 @@ When creating the stack in Portainer, use the following environment variables:
 
 | Variable | Description | Example Value |
 |----------|-------------|---------------|
-| `STACK_NAME` | Stack name (for secret paths) | `kanidm` |
 | `KANIDM_DOMAIN` | Domain for Kanidm | `auth.yourdomain.com` |
 | `KANIDM_ORIGIN` | Origin URL for Kanidm | `https://auth.yourdomain.com` |
 
@@ -118,7 +117,6 @@ sudo chmod +x /opt/kanidm/entrypoint.sh
 Example environment variables for Portainer:
 
 ```env
-STACK_NAME=kanidm
 KANIDM_DOMAIN=auth.yourdomain.com
 KANIDM_ORIGIN=https://auth.yourdomain.com
 POSTGRES_DB=kanidm
