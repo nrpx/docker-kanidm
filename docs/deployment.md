@@ -98,12 +98,12 @@ This ensures PostgreSQL is not accessible externally while enabling proper rever
 
 ```bash
 # Create directory structure on host server
-sudo mkdir -p /opt/kanidm/{secrets,config,certs,data}
+sudo mkdir -p /opt/kanidm/{secrets,config,certs,db,scripts}
 
 # Copy configuration files
-sudo cp scripts/entrypoint.sh /opt/kanidm/
-sudo cp config/kanidm-server.toml.template /opt/kanidm/
-sudo chmod +x /opt/kanidm/entrypoint.sh
+sudo cp scripts/entrypoint.sh /opt/kanidm/scripts/
+sudo cp config/kanidm-server.toml.template /opt/kanidm/scripts/
+sudo chmod +x /opt/kanidm/scripts/entrypoint.sh
 ```
 
 ### 2. Portainer Stack Creation

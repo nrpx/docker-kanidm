@@ -28,13 +28,13 @@ substitute_env_vars() {
     mkdir -p /data/config
     
     # Check for template file
-    if [ ! -f "/kanidm-server.toml.template" ]; then
-        echo "❌ Error: template file /kanidm-server.toml.template not found"
+    if [ ! -f "/scripts/kanidm-server.toml.template" ]; then
+        echo "❌ Error: template file /scripts/kanidm-server.toml.template not found"
         exit 1
     fi
     
     # Substitute variables in template and create final configuration file
-    envsubst < /kanidm-server.toml.template > /data/config/server.toml
+    envsubst < /scripts/kanidm-server.toml.template > /data/config/server.toml
     
     echo "✓ Configuration created: /data/config/server.toml"
     

@@ -26,8 +26,7 @@ services:
     volumes:
       - ${KANIDM_CONFIG_PATH:-/opt/kanidm/config}:/data/config
       - ${KANIDM_CERTS_PATH:-/opt/kanidm/certs}:/data/certs
-      - ${KANIDM_ENTRYPOINT_PATH:-/opt/kanidm/entrypoint.sh}:/entrypoint.sh:ro
-      - ${KANIDM_CONF_TEMPLATE_PATH:-/opt/kanidm/kanidm-server.toml.template}:/kanidm-server.toml.template:ro
+      - ${KANIDM_SCRIPTS_PATH:-/opt/kanidm/scripts}:/scripts:ro
     environment:
       # Основные настройки
       - KANIDM_DOMAIN=${KANIDM_DOMAIN:-auth.nrpx.ru}
@@ -54,7 +53,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    entrypoint: ["/entrypoint.sh"]
+    entrypoint: ["/scripts/entrypoint.sh"]
     command: ["server", "-c", "/data/config/server.toml"]
 
 networks:

@@ -12,7 +12,7 @@ Get Kanidm SSO up and running in minutes with this streamlined guide.
 
 ```bash
 # Create directory structure
-sudo mkdir -p /opt/kanidm/{secrets,config,certs,data}
+sudo mkdir -p /opt/kanidm/{secrets,config,certs,db,scripts}
 
 # Generate secure passwords
 POSTGRES_PASSWORD=$(openssl rand -base64 32 | tr -d "=+/" | cut -c1-25)
@@ -30,9 +30,9 @@ echo "Admin: $ADMIN_PASSWORD"
 sudo chmod 600 /opt/kanidm/secrets/*
 
 # Copy configuration files
-sudo cp scripts/entrypoint.sh /opt/kanidm/
-sudo cp config/kanidm-server.toml.template /opt/kanidm/
-sudo chmod +x /opt/kanidm/entrypoint.sh
+sudo cp scripts/entrypoint.sh /opt/kanidm/scripts/
+sudo cp config/kanidm-server.toml.template /opt/kanidm/scripts/
+sudo chmod +x /opt/kanidm/scripts/entrypoint.sh
 ```
 
 ## Step 2: Deploy with Portainer

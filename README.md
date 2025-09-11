@@ -39,10 +39,10 @@ sudo chmod 600 /opt/kanidm/secrets/*
 ### 2. Prepare Configuration Files
 
 ```bash
-sudo mkdir -p /opt/kanidm
-sudo cp scripts/entrypoint.sh /opt/kanidm/
-sudo cp config/kanidm-server.toml.template /opt/kanidm/
-sudo chmod +x /opt/kanidm/entrypoint.sh
+sudo mkdir -p /opt/kanidm/scripts
+sudo cp scripts/entrypoint.sh /opt/kanidm/scripts/
+sudo cp config/kanidm-server.toml.template /opt/kanidm/scripts/
+sudo chmod +x /opt/kanidm/scripts/entrypoint.sh
 ```
 
 ### 3. Deploy with Portainer
