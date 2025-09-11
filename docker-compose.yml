@@ -47,7 +47,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    entrypoint: ["/scripts/init-entrypoint.sh"]
+    entrypoint: ["ash", "/scripts/init-entrypoint.sh"]
 
   kanidm:
     image: kanidm/server:latest
