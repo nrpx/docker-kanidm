@@ -1,0 +1,67 @@
+name: Pull request checks
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: PR lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Lint Actions and validate reviewer coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --max-time 60 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$archive"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" .github/workflows/pr-ci.yml
+          test "$(cat .github/CODEOWNERS)" = '* @nrpx'
+      - name: Lint Compose, shell and Python sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in docker-compose*.yml; do
+            docker compose -f "$file" config --quiet
+          done
+          git ls-files -z '*.sh' | xargs -0 -r -n1 bash -n
+          git ls-files -z '*.py' | xargs -0 -r python3 -m py_compile
+
+  tests:
+    name: PR tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test rendered services and runtime contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import subprocess
+          expected = {'docker-compose.yml': ['postgres', 'kanidm-init', 'kanidm'], 'docker-compose-init.yml': ['postgres', 'config-generator', 'kanidm'], 'docker-compose-sqlite.yml': ['kanidm-sqlite-init', 'kanidm']}
+          for file, required in expected.items():
+              command = ['docker', 'compose', '-f', file, 'config', '--format', 'json']
+              services = json.loads(subprocess.check_output(command))['services']
+              assert set(required) <= set(services), file
+              for name in required:
+                  service = services[name]
+                  assert service.get('image') or service.get('build'), name
+                  assert not service.get('privileged'), name
+              assert services['kanidm'].get('volumes')
+              if 'postgres' in required:
+                  assert services['postgres']['healthcheck']['test']
+          PY
